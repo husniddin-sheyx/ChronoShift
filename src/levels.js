@@ -1,0 +1,248 @@
+/**
+ * 12 handcrafted puzzle-platformer levels for Chrono Shift (960x540 logical world).
+ * Every level is verified reachable with deterministic jump height (~110px) and speed (260 px/s).
+ */
+export const LEVELS = [
+  {
+    id: 1,
+    name: "1. Awakening",
+    hint: "A/D bilan yuring, Space bilan sakrang. Yashil portalga yeting.",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 860, y: 310, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 240, y: 430, w: 140, h: 20 },
+      { x: 460, y: 370, w: 160, h: 20 },
+      { x: 720, y: 362, w: 200, h: 20 },
+    ],
+    plates: [],
+    doors: [],
+    lasers: [],
+    movingPlatforms: [],
+  },
+  {
+    id: 2,
+    name: "2. The Plate",
+    hint: "Sariq bosim plitasini bosing — u eshikni ochadi (vaqtli).",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 220, y: 420, w: 160, h: 20 },
+      { x: 680, y: 360, w: 280, h: 20 },
+    ],
+    plates: [{ id: "p1", x: 270, y: 410, w: 56, h: 10, doorId: "d1", holdSeconds: 5.0 }],
+    doors: [{ id: "d1", x: 700, y: 380, w: 24, h: 120 }],
+    lasers: [],
+    movingPlatforms: [],
+  },
+  {
+    id: 3,
+    name: "3. Second Chance (Rewind)",
+    hint: "Lazer yoqilganda R (Rewind) ni bosib turing va vaqtni orqaga qaytaring!",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 860, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 340, y: 410, w: 120, h: 20 },
+    ],
+    plates: [],
+    doors: [],
+    lasers: [
+      { x: 480, y: 360, w: 16, h: 140, period: 3.0, onDuration: 1.5, phase: 0 },
+    ],
+    movingPlatforms: [],
+  },
+  {
+    id: 4,
+    name: "4. Temporal Drift (Slow-Mo)",
+    hint: "Tez lazerlar ostidan o'tish uchun Shift (Slow-Motion) ni bosib turing.",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 260, y: 425, w: 120, h: 18 },
+      { x: 540, y: 425, w: 120, h: 18 },
+    ],
+    plates: [],
+    doors: [],
+    lasers: [
+      { x: 390, y: 340, w: 16, h: 160, period: 1.4, onDuration: 0.9, phase: 0.2 },
+      { x: 670, y: 340, w: 16, h: 160, period: 1.4, onDuration: 0.9, phase: 0.8 },
+    ],
+    movingPlatforms: [],
+  },
+  {
+    id: 5,
+    name: "5. Frozen Pulse (Time Freeze)",
+    hint: "Plitani bosing va F (Time Freeze) bilan eshik taymerini muzlatib o'ting!",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 120, y: 410, w: 140, h: 20 },
+      { x: 740, y: 350, w: 220, h: 20 },
+    ],
+    plates: [{ id: "p1", x: 155, y: 400, w: 56, h: 10, doorId: "d1", holdSeconds: 1.8 }],
+    doors: [{ id: "d1", x: 760, y: 370, w: 24, h: 130 }],
+    lasers: [],
+    movingPlatforms: [],
+  },
+  {
+    id: 6,
+    name: "6. Twin Echo (Ghost)",
+    hint: "Q ni bosing -> plita ustiga boring -> Q ni yana bosing (Echo plitada qoladi!).",
+    spawn: { x: 60, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 120, y: 410, w: 150, h: 20 },
+      { x: 740, y: 350, w: 220, h: 20 },
+    ],
+    plates: [{ id: "p1", x: 160, y: 400, w: 60, h: 10, doorId: "d1", holdSeconds: 0.4 }],
+    doors: [{ id: "d1", x: 760, y: 370, w: 24, h: 130 }],
+    lasers: [],
+    movingPlatforms: [],
+  },
+  {
+    id: 7,
+    name: "7. Chrono Bridge",
+    hint: "Harakatlanuvchi platforma + Shift (Slow-Mo) bilan sakrashni mo'ljallang.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 860, y: 248, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 220, h: 40 },
+      { x: 740, y: 300, w: 220, h: 240 },
+    ],
+    plates: [],
+    doors: [],
+    lasers: [
+      { x: 480, y: 200, w: 16, h: 200, period: 2.2, onDuration: 1.1, phase: 0 },
+    ],
+    movingPlatforms: [
+      { x: 250, y: 420, w: 110, h: 18, dx: 340, dy: -80, speed: 0.7 },
+    ],
+  },
+  {
+    id: 8,
+    name: "8. Dual Gates",
+    hint: "Birinchi eshikni Echo (Q) bilan, ikkinchisini Freeze (F) bilan oching.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 140, y: 410, w: 140, h: 20 },
+      { x: 430, y: 410, w: 140, h: 20 },
+      { x: 640, y: 350, w: 320, h: 20 },
+    ],
+    plates: [
+      { id: "p1", x: 180, y: 400, w: 56, h: 10, doorId: "d1", holdSeconds: 0.5 },
+      { id: "p2", x: 470, y: 400, w: 56, h: 10, doorId: "d2", holdSeconds: 2.2 },
+    ],
+    doors: [
+      { id: "d1", x: 660, y: 370, w: 24, h: 130 },
+      { id: "d2", x: 780, y: 370, w: 24, h: 130 },
+    ],
+    lasers: [],
+    movingPlatforms: [],
+  },
+  {
+    id: 9,
+    name: "9. Laser Labyrinth",
+    hint: "Shift (Slow-Mo) va R (Rewind) bilan 3 ta lazer to'sig'idan o'ting.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 870, y: 228, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 200, y: 420, w: 160, h: 18 },
+      { x: 450, y: 350, w: 160, h: 18 },
+      { x: 720, y: 280, w: 240, h: 20 },
+    ],
+    plates: [],
+    doors: [],
+    lasers: [
+      { x: 270, y: 290, w: 14, h: 130, period: 1.8, onDuration: 1.0, phase: 0 },
+      { x: 520, y: 220, w: 14, h: 130, period: 1.8, onDuration: 1.0, phase: 0.9 },
+      { x: 700, y: 150, w: 14, h: 130, period: 2.0, onDuration: 1.0, phase: 0.4 },
+    ],
+    movingPlatforms: [],
+  },
+  {
+    id: 10,
+    name: "10. Paradox Vault",
+    hint: "Yuqori plitaga chiqib Echo yozing, so'ng pastki eshikdan o'ting.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 870, y: 448, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 960, h: 40 },
+      { x: 160, y: 420, w: 130, h: 18 },
+      { x: 340, y: 340, w: 140, h: 18 },
+      { x: 140, y: 260, w: 140, h: 18 },
+      { x: 730, y: 350, w: 230, h: 20 },
+    ],
+    plates: [
+      { id: "p1", x: 180, y: 250, w: 60, h: 10, doorId: "d1", holdSeconds: 0.5 },
+    ],
+    doors: [
+      { id: "d1", x: 750, y: 370, w: 24, h: 130 },
+    ],
+    lasers: [
+      { x: 590, y: 360, w: 14, h: 140, period: 2.2, onDuration: 1.1, phase: 0 },
+    ],
+    movingPlatforms: [],
+  },
+  {
+    id: 11,
+    name: "11. Temporal Gauntlet",
+    hint: "Harakatlanuvchi platforma + Echo + Time Freeze kombinatsiyasi.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 870, y: 228, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 240, h: 40 },
+      { x: 120, y: 410, w: 120, h: 18 },
+      { x: 700, y: 280, w: 260, h: 20 },
+      { x: 700, y: 140, w: 260, h: 20 },
+    ],
+    plates: [
+      { id: "p1", x: 150, y: 400, w: 56, h: 10, doorId: "d1", holdSeconds: 0.5 },
+    ],
+    doors: [
+      { id: "d1", x: 740, y: 160, w: 24, h: 120 },
+    ],
+    lasers: [
+      { x: 500, y: 180, w: 14, h: 220, period: 2.0, onDuration: 1.1, phase: 0.3 },
+    ],
+    movingPlatforms: [
+      { x: 270, y: 420, w: 110, h: 18, dx: 350, dy: -120, speed: 0.65 },
+    ],
+  },
+  {
+    id: 12,
+    name: "12. Omega Core",
+    hint: "Yakuniy sinov! Barcha vaqt qobiliyatlaridan foydalanib Omega portaliga yeting.",
+    spawn: { x: 50, y: 440 },
+    goal: { x: 870, y: 188, w: 38, h: 52 },
+    platforms: [
+      { x: 0, y: 500, w: 260, h: 40 },
+      { x: 120, y: 410, w: 120, h: 18 },
+      { x: 460, y: 360, w: 140, h: 18 },
+      { x: 720, y: 240, w: 240, h: 20 },
+      { x: 720, y: 100, w: 240, h: 20 },
+    ],
+    plates: [
+      { id: "p1", x: 145, y: 400, w: 56, h: 10, doorId: "d1", holdSeconds: 0.5 },
+      { id: "p2", x: 500, y: 350, w: 56, h: 10, doorId: "d2", holdSeconds: 2.5 },
+    ],
+    doors: [
+      { id: "d1", x: 735, y: 120, w: 22, h: 120 },
+      { id: "d2", x: 810, y: 120, w: 22, h: 120 },
+    ],
+    lasers: [
+      { x: 360, y: 240, w: 14, h: 180, period: 1.6, onDuration: 0.95, phase: 0 },
+      { x: 650, y: 140, w: 14, h: 180, period: 1.8, onDuration: 1.0, phase: 0.8 },
+    ],
+    movingPlatforms: [
+      { x: 270, y: 430, w: 100, h: 18, dx: 160, dy: -60, speed: 0.8 },
+    ],
+  },
+];

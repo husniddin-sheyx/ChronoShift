@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrono Shift — 2D Time Puzzle Platformer</title>
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-bar">
+      <div class="brand">CHRONO SHIFT</div>
+      <div id="hud-info" class="hud-info">Level 1 / 12</div>
+      <div class="hud-controls">
+        <button id="btn-menu" class="ui-btn">Menu</button>
+        <button id="btn-levels" class="ui-btn">Levelllar</button>
+        <button id="btn-restart" class="ui-btn">Qayta (Enter)</button>
+        <button id="btn-mute" class="ui-btn">Audio: ON</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <div id="overlay-menu" class="overlay">
+        <div class="modal">
+          <h1>CHRONO SHIFT</h1>
+          <p class="subtitle">Vaqtni boshqarishga asoslangan 2D Puzzle-Platformer</p>
+          <div class="controls-box">
+            <div><kbd>A</kbd>/<kbd>D</kbd> Yurish &nbsp;|&nbsp; <kbd>Space</kbd> Sakrash</div>
+            <div><kbd>Shift</kbd> Slow-Motion &nbsp;|&nbsp; <kbd>F</kbd> Time Freeze</div>
+            <div><kbd>R</kbd> Rewind (Orqaga) &nbsp;|&nbsp; <kbd>Q</kbd> Echo / Ghost</div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-play" class="ui-btn primary">O'yinni Boshlash</button>
+            <button id="btn-open-levels" class="ui-btn">Level Tanlash (12)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Select Overlay -->
+      <div id="overlay-levels" class="overlay hidden">
+        <div class="modal wide">
+          <h2>Level Tanlash</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-close-levels" class="ui-btn">Orqaga</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause / Complete Overlay -->
+      <div id="overlay-status" class="overlay hidden">
+        <div class="modal">
+          <h2 id="status-title">Pauza</h2>
+          <p id="status-desc"></p>
+          <div class="modal-actions">
+            <button id="btn-status-primary" class="ui-btn primary">Davom etish</button>
+            <button id="btn-status-secondary" class="ui-btn">Qayta boshlash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="legend-bar">
+      <span><kbd>A/D</kbd> Yurish</span>
+      <span><kbd>Space</kbd> Sakrash</span>
+      <span><kbd>Shift</kbd> Slow-Mo</span>
+      <span><kbd>F</kbd> Freeze</span>
+      <span><kbd>R</kbd> Rewind</span>
+      <span><kbd>Q</kbd> Echo Yozish/Ijro</span>
+      <span><kbd>Esc</kbd> Pauza</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
