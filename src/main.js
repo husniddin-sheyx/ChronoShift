@@ -49,6 +49,38 @@ const keys = {};
 let freezeQueued = false;
 let echoQueued = false;
 let rewindSoundCooldown = 0;
+let facing = 1;
+let animClock = 0;
+let shakeTime = 0;
+const particles = [];
+
+function spawnParticles(x, y, color, count = 12, speed = 130) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const spd = speed * (0.4 + Math.random() * 0.8);
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 30,
+      life: 0.35 + Math.random() * 0.25,
+      maxLife: 0.6,
+      size: 2 + Math.random() * 3,
+      color,
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vy += 260 * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+}
 
 window.addEventListener("keydown", (e) => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
@@ -70,6 +102,7 @@ window.addEventListener("keyup", (e) => {
 function startLevel(idx) {
   currentLevelIdx = idx;
   state = createGameState(LEVELS[idx]);
+  particles.length = 0;
   paused = false;
   mode = "playing";
   overlayMenu.classList.add("hidden");
@@ -170,9 +203,43 @@ function handleWin() {
   overlayStatus.classList.remove("hidden");
 }
 
+function drawCharacter(x, y, w, h, fill, stroke, dir, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing visor
+  ctx.fillStyle = "#f8fafc";
+  const eyeX = dir >= 0 ? x + w - 10 : x + 4;
+  ctx.fillRect(eyeX, y + 8, 6, 4);
+  ctx.restore();
+}
+
 function draw() {
-  // Background
-  ctx.fillStyle = state.freezeRemaining > 0 ? "#0c1e38" : state.slowMoActive ? "#12102c" : "#0b1120";
+  ctx.save();
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+  }
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+  if (state.freezeRemaining > 0) {
+    grad.addColorStop(0, "#081c36");
+    grad.addColorStop(1, "#0d2b4e");
+  } else if (state.slowMoActive) {
+    grad.addColorStop(0, "#120c2b");
+    grad.addColorStop(1, "#1e1242");
+  } else {
+    grad.addColorStop(0, "#070c18");
+    grad.addColorStop(1, "#0f172a");
+  }
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
   // Subtle grid
@@ -185,16 +252,20 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
   }
 
-  // Static platforms
-  ctx.fillStyle = "#334155";
+  // Static platforms with top trim
   for (const p of state.level.platforms) {
+    ctx.fillStyle = "#1e293b";
     ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(p.x, p.y, p.w, 4);
   }
 
   // Moving platforms
-  ctx.fillStyle = "#0ea5e9";
   for (const mp of getMovingPlatforms(state)) {
+    ctx.fillStyle = "#0284c7";
     ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillRect(mp.x, mp.y, mp.w, 3);
   }
 
   // Pressure plates
@@ -208,83 +279,138 @@ function draw() {
   for (const d of state.level.doors) {
     const openTime = state.doorTimers[d.id] || 0;
     if (openTime <= 0) {
-      ctx.fillStyle = "#f97316";
+      ctx.fillStyle = "#ea580c";
       ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = "#fdba74";
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
     } else {
       ctx.strokeStyle = "rgba(34, 197, 94, 0.5)";
       ctx.strokeRect(d.x, d.y, d.w, d.h);
-      ctx.fillStyle = "#22c55e";
+      ctx.fillStyle = "#4ade80";
       ctx.font = "11px sans-serif";
       ctx.fillText(`${openTime.toFixed(1)}s`, d.x - 2, d.y - 6);
     }
   }
 
-  // Lasers
+  // Lasers with glow
   for (const l of state.level.lasers) {
     const active = isLaserActive(l, state.worldTime);
     if (active) {
+      ctx.save();
+      ctx.shadowColor = "#ef4444";
+      ctx.shadowBlur = 14;
       ctx.fillStyle = "#ef4444";
       ctx.fillRect(l.x, l.y, l.w, l.h);
+      ctx.fillStyle = "#fecaca";
+      ctx.fillRect(l.x + l.w * 0.3, l.y, l.w * 0.4, l.h);
+      ctx.restore();
     } else {
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.3)";
+      ctx.setLineDash([4, 4]);
       ctx.strokeRect(l.x, l.y, l.w, l.h);
+      ctx.setLineDash([]);
     }
   }
 
-  // Goal Portal
+  // Animated Goal Portal
   const g = state.level.goal;
-  ctx.fillStyle = "rgba(34, 197, 94, 0.25)";
+  const pulse = 0.65 + 0.35 * Math.sin(animClock * 4);
+  ctx.save();
+  ctx.shadowColor = "#22c55e";
+  ctx.shadowBlur = 18 * pulse;
+  ctx.fillStyle = `rgba(34, 197, 94, ${0.22 + 0.14 * pulse})`;
   ctx.fillRect(g.x, g.y, g.w, g.h);
-  ctx.strokeStyle = "#22c55e";
+  ctx.strokeStyle = "#4ade80";
   ctx.lineWidth = 2;
   ctx.strokeRect(g.x, g.y, g.w, g.h);
+  ctx.restore();
+
+  // Rewind afterimage trail
+  if (state.rewinding && state.history.length > 0) {
+    const step = Math.max(1, Math.floor(state.history.length / 6));
+    for (let i = state.history.length - 1, k = 0; i >= 0 && k < 5; i -= step, k++) {
+      const snap = state.history[i];
+      drawCharacter(snap.px, snap.py, state.player.w, state.player.h, "#f59e0b", "#fde68a", facing, 0.18 * (1 - k * 0.16));
+    }
+  }
 
   // Echo Ghost
   if (state.echoGhost) {
-    ctx.fillStyle = "rgba(168, 85, 247, 0.55)";
-    ctx.fillRect(state.echoGhost.x, state.echoGhost.y, state.echoGhost.w, state.echoGhost.h);
-    ctx.strokeStyle = "#c084fc";
-    ctx.strokeRect(state.echoGhost.x, state.echoGhost.y, state.echoGhost.w, state.echoGhost.h);
+    drawCharacter(
+      state.echoGhost.x,
+      state.echoGhost.y,
+      state.echoGhost.w,
+      state.echoGhost.h,
+      "rgba(168, 85, 247, 0.55)",
+      "#d8b4fe",
+      facing,
+      0.85
+    );
   }
 
   // Player
   const pl = state.player;
-  ctx.fillStyle = pl.dead ? "#ef4444" : state.rewinding ? "#f59e0b" : "#38bdf8";
-  ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+  const pFill = pl.dead ? "#ef4444" : state.rewinding ? "#f59e0b" : "#0284c7";
+  const pStroke = pl.dead ? "#fca5a5" : state.rewinding ? "#fde68a" : "#7dd3fc";
+  drawCharacter(pl.x, pl.y, pl.w, pl.h, pFill, pStroke, facing, 1);
 
-  // In-Canvas HUD: Time Energy, Rewind Buffer, Hint & Death prompt
-  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-  ctx.fillRect(14, 12, 240, 44);
+  // Particles
+  for (const pt of particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    ctx.restore();
+  }
+
+  // In-Canvas HUD: Time Energy & Rewind Buffer Timeline
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.fillRect(14, 12, 246, 56);
   ctx.fillStyle = "#94a3b8";
   ctx.font = "12px sans-serif";
   ctx.fillText(`Time Energy: ${Math.round(state.timeEnergy)}%`, 22, 29);
   ctx.fillStyle = "#1e293b";
-  ctx.fillRect(22, 36, 220, 10);
+  ctx.fillRect(22, 35, 224, 9);
   ctx.fillStyle = state.freezeRemaining > 0 ? "#60a5fa" : state.rewinding ? "#f59e0b" : "#38bdf8";
-  ctx.fillRect(22, 36, 2.2 * state.timeEnergy, 10);
+  ctx.fillRect(22, 35, 2.24 * state.timeEnergy, 9);
+
+  // Rewind buffer bar
+  const bufPct = Math.min(1, state.history.length / 360);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(22, 50, 224, 5);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(22, 50, 224 * bufPct, 5);
 
   // Hint banner
   ctx.fillStyle = "#cbd5e1";
   ctx.font = "13px sans-serif";
-  ctx.fillText(state.level.hint, 272, 34);
+  ctx.fillText(state.level.hint, 276, 34);
 
   if (state.echoRecording) {
-    ctx.fillStyle = "#c084fc";
-    ctx.fillText("● ECHO YOZILMOQDA (Q bilan to'xtating)", 272, 54);
+    ctx.fillStyle = "#d8b4fe";
+    ctx.fillText("● ECHO YOZILMOQDA (Q bilan to'xtating)", 276, 54);
   }
   if (state.player.dead) {
-    ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
+    ctx.fillStyle = "rgba(239, 68, 68, 0.95)";
     ctx.font = "bold 20px sans-serif";
-    ctx.fillText("Halokat! Vaqtni orqaga qaytarish uchun [R] ni bosing!", 210, 260);
+    ctx.fillText("Halokat! Vaqtni orqaga qaytarish uchun [R] ni bosing!", 200, 260);
   }
+
+  ctx.restore();
 }
 
 let lastTime = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+  animClock += dt;
+  if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+  updateParticles(dt);
 
   if (!paused && mode === "playing") {
+    if (keys["KeyA"] || keys["ArrowLeft"]) facing = -1;
+    if (keys["KeyD"] || keys["ArrowRight"]) facing = 1;
+
     const input = {
       left: Boolean(keys["KeyA"] || keys["ArrowLeft"]),
       right: Boolean(keys["KeyD"] || keys["ArrowRight"]),
@@ -299,13 +425,30 @@ function loop(now) {
     if (rewindSoundCooldown > 0) rewindSoundCooldown -= dt;
 
     stepSimulation(state, input, 1 / 60, {
-      onJump: () => sound.jump(),
-      onPlate: () => sound.plate(),
-      onFreeze: () => sound.freeze(),
-      onEcho: () => sound.echo(),
-      onHurt: () => sound.hurt(),
+      onJump: () => {
+        sound.jump();
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h, "#38bdf8", 8, 90);
+      },
+      onPlate: () => {
+        sound.plate();
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h, "#eab308", 10, 110);
+      },
+      onFreeze: () => {
+        sound.freeze();
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, "#60a5fa", 18, 170);
+      },
+      onEcho: () => {
+        sound.echo();
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, "#c084fc", 14, 130);
+      },
+      onHurt: () => {
+        sound.hurt();
+        shakeTime = 0.25;
+        spawnParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, "#ef4444", 20, 180);
+      },
       onWin: () => {
         sound.win();
+        spawnParticles(state.level.goal.x + 19, state.level.goal.y + 26, "#4ade80", 24, 190);
         handleWin();
       },
       onRewind: () => {
